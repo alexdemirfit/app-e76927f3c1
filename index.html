@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Alex">
+<meta name="theme-color" content="#0b0b0c"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Alex</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0b0b0c;color:#f2f2f3;font:16px -apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 110px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:#8e8e93;margin-bottom:18px}
+.card{background:#1a1a1d;border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8e8e93;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #2a2a2e}.row:last-child{border:0}
+.row .t{color:#8e8e93;width:60px;font-variant-numeric:tabular-nums;font-size:14px;flex:none}.row .l{flex:1}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid #4a4a50;flex:none}
+.done .chk{background:#34c759;border-color:#34c759}.done .l{color:#6b6b70;text-decoration:line-through}
+.bar{height:8px;background:#2a2a2e;border-radius:4px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:#34c759;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.ch{aspect-ratio:1;border-radius:10px;background:#2a2a2e;display:flex;align-items:center;justify-content:center;font-weight:600}
+.ch.on{background:#34c759;color:#04210d}
+.sel{background:#2a2a2e;color:#f2f2f3;border:0;border-radius:8px;padding:7px 8px;font-size:14px}
+.x{color:#6b6b70;font-size:22px;padding:0 6px}.add{width:100%;background:#2a2a2e;color:#34c759;border:0;border-radius:10px;padding:11px;font-size:15px;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#141416;border-top:1px solid #2a2a2e;padding:8px 0 max(22px,env(safe-area-inset-bottom))}
+nav div{flex:1;text-align:center;font-size:12px;color:#8e8e93}nav b{display:block;font-size:20px;font-weight:400}nav .a{color:#fff}
+.hide{display:none}.note{color:#8e8e93;font-size:13px;margin-top:8px}
+</style></head><body>
+<h1 id="h"></h1><div class="sub" id="s"></div><div id="v"></div>
+<nav><div data-t="today"><b>&#9745;</b>Today</div><div data-t="sched"><b>&#128197;</b>Schedule</div><div data-t="nasm"><b>&#127942;</b>NASM</div><div data-t="jobs"><b>&#128188;</b>Jobs</div></nav>
+<script>
+const K='alexdash1',today=new Date().toISOString().slice(0,10);
+const D={days:{},checklist:[["9:00","PRIMAL POTION"],["9:15","Shave"],["9:30","Breakfast"],["10:00","Pack food, cooler, gym bag"],["6:00","Lift"],["10:00 pm","Plan tomorrow"]],
+sched:[["3:00","Work, PGA Tour Superstore"]],jobs:[["Life Time","To apply"],["Equinox","To apply"],["Crunch","To apply"],["24 Hour Fitness","To apply"]],chapters:23};
+let S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}')),tab='today';
+const save=()=>{localStorage.setItem(K,JSON.stringify(S));window.onSave&&window.onSave(S)};
+const ST=["To apply","Applied","Interview","Offer","Rejected"];
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+ document.querySelectorAll('nav div').forEach(n=>n.className=n.dataset.t==tab?'a':'');
+ const d=new Date();h.textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+ s.textContent={today:'Today',sched:'Schedule',nasm:'NASM',jobs:'Job hunt'}[tab];
+ const done=S.days[today]||[];let o='';
+ if(tab=='today'){const n=S.checklist.filter((_,i)=>done.includes(i)).length;
+  o+=`<div class="card"><h2>Checklist &middot; ${n} of ${S.checklist.length}</h2><div class="bar"><i style="width:${S.checklist.length?n/S.checklist.length*100:0}%"></i></div>`+
+  S.checklist.map((r,i)=>`<div class="row ${done.includes(i)?'done':''}"><div class="chk" data-c="${i}"></div><div class="t" data-c="${i}">${e(r[0])}</div><div class="l" data-c="${i}">${e(r[1])}</div><div class="x" data-dc="${i}">&times;</div></div>`).join('')+
+  `<button class="add" data-a="checklist">+ Add item</button></div><div class="card"><h2>Schedule</h2>`+S.sched.map(r=>`<div class="row"><div class="t">${e(r[0])}</div><div class="l">${e(r[1])}</div></div>`).join('')+`</div>`;}
+ if(tab=='sched')o+=`<div class="card"><h2>Schedule</h2>`+S.sched.map((r,i)=>`<div class="row"><div class="t">${e(r[0])}</div><div class="l">${e(r[1])}</div><div class="x" data-ds="${i}">&times;</div></div>`).join('')+`<button class="add" data-a="sched">+ Add event</button></div>`;
+ if(tab=='nasm')o+=`<div class="card"><h2>NASM &middot; Passed Dec 6</h2><div class="grid">`+[...Array(S.chapters)].map((_,i)=>`<div class="ch on">${i+1}</div>`).join('')+`</div></div>`;
+ if(tab=='jobs')o+=`<div class="card"><h2>Job hunt</h2>`+S.jobs.map((r,i)=>`<div class="row"><div class="l">${e(r[0])}</div><select class="sel" data-j="${i}">${ST.map(x=>`<option${x==r[1]?' selected':''}>${x}</option>`).join('')}</select><div class="x" data-dj="${i}">&times;</div></div>`).join('')+`<button class="add" data-a="jobs">+ Add job</button></div>`;
+ v.innerHTML=o}
+document.addEventListener('click',ev=>{const t=ev.target;
+ if(t.closest('nav div')){tab=t.closest('nav div').dataset.t;return render()}
+ const g=a=>t.dataset[a];
+ if(g('c')!=null){const i=+g('c'),a=S.days[today]=S.days[today]||[];const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);save();render()}
+ else if(g('dc')!=null){if(confirm('Remove?')){S.checklist.splice(+g('dc'),1);S.days[today]=[];save();render()}}
+ else if(g('ds')!=null){S.sched.splice(+g('ds'),1);save();render()}
+ else if(g('dj')!=null){S.jobs.splice(+g('dj'),1);save();render()}
+ else if(g('a')){const k=g('a');
+  if(k=='jobs'){const n=prompt('Company');if(n){S.jobs.push([n,'To apply']);save();render()}}
+  else{const tm=prompt('Time (e.g. 6:00)');if(tm===null)return;const l=prompt('What');if(l){S[k].push([tm,l]);save();render()}}}
+});
+document.addEventListener('change',ev=>{if(ev.target.dataset.j!=null){S.jobs[+ev.target.dataset.j][1]=ev.target.value;save()}});
+render();
+</script></body></html>
