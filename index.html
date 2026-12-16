@@ -20,7 +20,7 @@ nav div{flex:1;text-align:center;font-size:12px;color:#8e8e93}nav b{display:bloc
 .hide{display:none}.note{color:#8e8e93;font-size:13px;margin-top:8px}
 </style></head><body>
 <h1 id="h"></h1><div class="sub" id="s"></div><div id="v"></div>
-<nav><div data-t="today"><b>&#9745;</b>Today</div><div data-t="sched"><b>&#128197;</b>Schedule</div><div data-t="nasm"><b>&#127942;</b>NASM</div><div data-t="jobs"><b>&#128188;</b>Jobs</div></nav>
+<nav><div data-t="today"><b>&#9745;</b>Today</div><div data-t="sched"><b>&#128197;</b>Schedule</div><div data-t="nasm" class="hide"><b>&#127942;</b>NASM</div><div data-t="jobs" class="hide"><b>&#128188;</b>Jobs</div></nav>
 <script>
 const K='alexdash1',today=new Date().toISOString().slice(0,10);
 const D={days:{},checklist:[["9:00","PRIMAL POTION"],["9:15","Shave"],["9:30","Breakfast"],["10:00","Pack food, cooler, gym bag"],["6:00","Lift"],["10:00 pm","Plan tomorrow"]],
